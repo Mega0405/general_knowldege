@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Autumn Animated GK Quiz — Two Teams</title>
+<style>
+ body{margin:0;font-family:Arial, sans-serif;background:#fef5e7;color:#111;overflow-x:hidden;position:relative}
+ header{padding:16px;text-align:center;font-size:22px;font-weight:700;background:#ff914d;color:white;box-shadow:0 4px 10px rgba(0,0,0,0.15);position:relative;z-index:10}
+ .container{max-width:1000px;margin:auto;padding:16px;position:relative;z-index:10}
+ .scoreboard{display:flex;justify-content:space-between;margin-top:20px;padding:14px;background:#fff;border:1px solid #eee;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08);position:relative;z-index:10}
+ .team{width:48%;text-align:center}
+ .team h3{margin:0;font-size:16px;color:#333}
+ .team-score{font-size:32px;margin-top:6px;font-weight:700;color:#ff5e00}
+ .categories{display:flex;justify-content:space-between;align-items:stretch;gap:14px;flex-wrap:nowrap;overflow-x:auto}
+ .card{flex:1;min-width:260px;background:white;padding:16px;border-radius:14px;border:1px solid #eee;box-shadow:0 4px 12px rgba(0,0,0,0.05);position:relative;transition:0.4s;cursor:pointer;overflow:hidden}
+ .card:hover{transform:translateY(-6px);box-shadow:0 8px 20px rgba(0,0,0,0.12)}
+ h2{margin:0 0 8px;font-size:18px;color:#ff5e00;font-weight:700}
+ button{width:100%;padding:10px;margin:5px 0;border-radius:10px;border:1px solid #f3b27c;background:#fff;cursor:pointer;font-size:14px;font-weight:600;color:#333;transition:0.3s}
+ button:hover{background:#ffe3c4;border-color:#ff914d;color:#d14f00}
+ button.answered{background:#d3ffd3;color:#333;border-color:#a0e6a0;cursor:default}
+ .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px);z-index:1000;opacity:0;animation:fadeIn 0.4s forwards}
+ .modal{background:#fff;padding:20px;border-radius:16px;max-width:450px;width:100%;border:1px solid #eee;box-shadow:0 6px 20px rgba(0,0,0,0.15);position:relative;transform:scale(0.8);animation:zoomIn 0.4s forwards;transition:0.4s}
+ .modal h3{margin:0 0 10px;font-size:18px;color:#ff5e00;font-weight:700}
+ .answer{margin-top:10px;padding:14px;background:#fff3e0;border-radius:10px;display:none;font-size:14px;border:1px solid #ffb76d;transform:scale(0);transition:0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.12)}
+ .answer.show{display:block;transform:scale(1)}
+ .actions{margin-top:12px;display:flex;gap:8px}
+ .actions button{flex:1;border-radius:10px}
+ @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+ @keyframes zoomIn{from{transform:scale(0.8)}to{transform:scale(1)}}
+ .leaf{position:absolute;width:30px;height:30px;background:radial-gradient(circle at 50% 50%, #ff7b00, #ffdb7b);border-radius:50%;pointer-events:none;animation:fall linear infinite;opacity:0.8;z-index:5;}
+ @keyframes sway{0%{transform:translateX(0)}50%{transform:translateX(20px)}100%{transform:translateX(0)}}
+</style>
+</head>
+<body>
+<header>Autumn Animated GK Quiz</header>
+<div class="container">
+<div class="scoreboard">
+ <div class="team"><h3>Team A</h3><div class="team-score" id="scoreA">0</div></div>
+ <div class="team"><h3>Team B</h3><div class="team-score" id="scoreB">0</div></div>
+</div>
+<div style="text-align:center;margin:16px 0;font-size:14px">Select a question. After answering, choose which team gets the points.</div>
+<div class="categories">
+ <div class="card"><h2>Movement</h2><button data-cat="Movement" data-points="10" data-index="0">10 pts</button><button data-cat="Movement" data-points="20" data-index="1">20 pts</button><button data-cat="Movement" data-points="30" data-index="2">30 pts</button><button data-cat="Movement" data-points="40" data-index="3">40 pts</button><button data-cat="Movement" data-points="50" data-index="4">50 pts</button></div>
+ <div class="card"><h2>Engineering</h2><button data-cat="Engineering" data-points="10" data-index="0">10 pts</button><button data-cat="Engineering" data-points="20" data-index="1">20 pts</button><button data-cat="Engineering" data-points="30" data-index="2">30 pts</button><button data-cat="Engineering" data-points="40" data-index="3">40 pts</button><button data-cat="Engineering" data-points="50" data-index="4">50 pts</button></div>
+ <div class="card"><h2>Measurement</h2><button data-cat="Measurement" data-points="10" data-index="0">10 pts</button><button data-cat="Measurement" data-points="20" data-index="1">20 pts</button><button data-cat="Measurement" data-points="30" data-index="2">30 pts</button><button data-cat="Measurement" data-points="40" data-index="3">40 pts</button><button data-cat="Measurement" data-points="50" data-index="4">50 pts</button></div>
+ <div class="card"><h2>General Knowledge</h2><button data-cat="General" data-points="10" data-index="0">10 pts</button><button data-cat="General" data-points="20" data-index="1">20 pts</button><button data-cat="General" data-points="30" data-index="2">30 pts</button><button data-cat="General" data-points="40" data-index="3">40 pts</button><button data-cat="General" data-points="50" data-index="4">50 pts</button></div>
+</div></div>
+<template id="modalTpl"><div class="modal-bg"><div class="modal"><h3 id="mTitle"></h3><div id="mQuestion" style="margin:6px 0 8px;font-size:15px"></div><div class="answer" id="mAnswer"></div><div class="actions"><button id="show">Show Answer</button><button id="teamA">Team A +</button><button id="teamB">Team B +</button></div></div></div></template>
+<script>
+const bank={Movement:[{q:"What makes a ball roll?",a:"A push, kick, or gravity."},{q:"How does a bicycle move?",a:"Pedaling turns the wheels."},{q:"What force slows objects?",a:"Friction."},{q:"Which simple machine changes direction of force?",a:"Pulley."},{q:"Newton's first law?",a:"Objects stay still or keep moving unless a force acts on them."}],Engineering:[{q:"What does an engineer do?",a:"Solves problems and designs things."},{q:"Name a bridge type.",a:"Suspension, arch, or beam bridge."},{q:"Strong building material?",a:"Steel or reinforced concrete."},{q:"What is a blueprint?",a:"A plan drawing used for building."},{q:"Why test prototypes?",a:"To find problems early and improve safety."}],Measurement:[{q:"Tool for length?",a:"Ruler or tape measure."},{q:"Mass unit?",a:"Grams or kilograms."},{q:"Thermometer measures?",a:"Temperature."},{q:"Centimeters in a meter?",a:"100 cm."},{q:"Change minutes to hours?",a:"Divide by 60."}],General:[{q:"What is the largest planet in our solar system?",a:"Jupiter."},{q:"Which animal is known as the 'King of the Jungle'?",a:"The lion."},{q:"What do plants need to make food?",a:"Sunlight, water, and carbon dioxide."},{q:"Which continent is the biggest?",a:"Asia."},{q:"What gas do humans breathe in to stay alive?",a:"Oxygen."}]};
+let scoreA=0,scoreB=0;
+function updateScores(){document.getElementById('scoreA').textContent=scoreA;document.getElementById('scoreB').textContent=scoreB;}
+function openModal(cat,p,index){const data=bank[cat][index];const tpl=document.getElementById('modalTpl').content.cloneNode(true);const bg=tpl.querySelector('.modal-bg');const m=bg.querySelector('.modal');m.querySelector('#mTitle').textContent=`${cat} — ${p} pts`;m.querySelector('#mQuestion').textContent=data.q;m.querySelector('#mAnswer').textContent=data.a;
+const answerEl=m.querySelector('#mAnswer');const btnEl=document.querySelector(`button[data-cat='${cat}'][data-index='${index}']`);
+m.querySelector('#show').onclick=()=>{answerEl.classList.add('show');};
+m.querySelector('#teamA').onclick=()=>{scoreA+=Number(p);updateScores();btnEl.classList.add('answered');bg.remove();};
+m.querySelector('#teamB').onclick=()=>{scoreB+=Number(p);updateScores();btnEl.classList.add('answered');bg.remove();};
+bg.onclick=e=>{if(e.target===bg)bg.remove()};document.body.appendChild(bg);}
+document.querySelectorAll('button[data-cat]').forEach(btn=>{btn.onclick=()=>{if(!btn.classList.contains('answered')) openModal(btn.dataset.cat,btn.dataset.points,btn.dataset.index);};});
+for(let i=0;i<50;i++){const leaf=document.createElement('div');leaf.className='leaf';leaf.style.left=Math.random()*100+'%';leaf.style.animationDuration=(4+Math.random()*6)+'s';leaf.style.width=(15+Math.random()*25)+'px';leaf.style.height=leaf.style.width;const swayX=(Math.random()*50-25)+'px';const keyframes=`@keyframes fall${i}{0%{transform:translate(0,-50px) rotate(0deg)}50%{transform:translate(${swayX},50vh) rotate(180deg)}100%{transform:translate(${swayX},${window.innerHeight+50}px) rotate(360deg)}}`;const style=document.createElement('style');style.innerHTML=keyframes;document.head.appendChild(style);leaf.style.animationName='fall'+i;document.body.appendChild(leaf);}
+</script>
+</body>
+</html>
